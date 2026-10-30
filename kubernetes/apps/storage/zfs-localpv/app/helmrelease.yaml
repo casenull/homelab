@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: zfs-localpv
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: zfs-localpv
+  interval: 30m
+  values:
+    zfsNode:
+      kubeletDir: /var/lib/kubelet/
+      encrKeysDir: /var/openebs/keys
+      nodeSelector: {}
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+    zfsController:
+      nodeSelector: {}
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+    analytics:
+      enabled: false
+    crds:
+      zfsLocalPv:
+        enabled: true
+      csi:
+        volumeSnapshots:
+          enabled: true

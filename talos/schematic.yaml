@@ -1,0 +1,9 @@
+customization:
+  extraKernelArgs:
+    - zfs.zfs_arc_max=8589934592 # ZFS ARC max. 8 GiB
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/i915
+      - siderolabs/intel-npu
+      - siderolabs/intel-ucode
+      - siderolabs/zfs

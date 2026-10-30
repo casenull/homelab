@@ -1,0 +1,7 @@
+apiVersion: v1alpha1
+kind: LinkConfig
+name: enp129s0
+addresses:
+  - address: 172.16.1.11/24
+routes:
+  - gateway: 172.16.1.1

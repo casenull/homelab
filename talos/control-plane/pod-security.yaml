@@ -1,0 +1,13 @@
+apiVersion: v1alpha1
+kind: KubeAdmissionControlConfig
+name: PodSecurity
+configuration:
+  apiVersion: pod-security.admission.config.k8s.io/v1alpha1
+  kind: PodSecurityConfiguration
+  defaults:
+    enforce: baseline
+    enforce-version: latest
+    audit: baseline
+    audit-version: latest
+    warn: baseline
+    warn-version: latest

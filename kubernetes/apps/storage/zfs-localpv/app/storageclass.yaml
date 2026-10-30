@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/storage.k8s.io/storageclass_v1.json
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: zfs
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+provisioner: zfs.csi.openebs.io
+parameters:
+  poolname: tank
+  fstype: zfs
+  recordsize: 128k
+  compression: "zstd"
+  shared: "yes"
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/storage.k8s.io/storageclass_v1.json
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: zfs-retain
+provisioner: zfs.csi.openebs.io
+parameters:
+  poolname: tank
+  fstype: zfs
+  recordsize: 128k
+  compression: "zstd"
+  shared: "yes"
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/storage.k8s.io/storageclass_v1.json
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: zfs-media
+provisioner: zfs.csi.openebs.io
+parameters:
+  poolname: tank
+  fstype: zfs
+  recordsize: 1m
+  compression: "zstd"
+  shared: "yes"
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true

@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: homebox
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: homebox
+  interval: 30m
+  values:
+    controllers:
+      homebox:
+        replicas: 1
+        pod:
+          securityContext:
+            fsGroup: 1000
+            fsGroupChangePolicy: "OnRootMismatch"
+            runAsGroup: 1000
+            runAsUser: 1000
+        containers:
+          app:
+            image:
+              repository: ghcr.io/sysadminsmedia/homebox
+              tag: 0.27.1
+            env:
+              TZ: Europe/Zurich
+              HBOX_LOG_LEVEL: info
+              HBOX_LOG_FORMAT: json
+              HBOX_WEB_HOST: 0.0.0.0
+              HBOX_WEB_PORT: 7745
+              HBOX_MEB_MAX_UPLOAD_SIZE: 25
+            envFrom:
+              - secretRef:
+                  name: homebox
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
+    persistence:
+      config:
+        existingClaim: homebox
+        globalMounts:
+          - path: /data
+    route:
+      app:
+        hostnames:
+          - stuff.casenull.ch
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+    service:
+      app:
+        ports:
+          http:
+            port: 7745

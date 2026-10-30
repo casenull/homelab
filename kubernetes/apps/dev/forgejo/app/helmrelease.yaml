@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: forgejo
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: forgejo
+  interval: 30m
+  values:
+    gitea:
+      admin:
+        existingSecret: forgejo-admin
+        email: git@localhost.localdomain
+        passwordMode: keepUpdated
+      config:
+        repository:
+          DEFAULT_REPO_UNITS: repo.code,repo.releases,repo.issues,repo.pulls,repo.actions
+          DISABLED_REPO_UNITS: repo.ext_wiki,repo.ext_issues
+          ROOT: /data/git/repositories
+        lfs:
+          PATH: /data/git/lfs
+        server:
+          APP_DATA_PATH: /data/forgejo
+          ROOT_URL: https://git.casenull.ch
+          SSH_DOMAIN: git.casenull.ch
+          SSH_PORT: 22
+          SSH_LISTEN_PORT: 2222
+        service:
+          DEFAULT_ENABLE_TIMETRACKING: false
+          DISABLE_REGISTRATION: true
+          REQUIRE_SIGNIN_VIEW: true
+        service.explore:
+          DISABLE_CODE_PAGE: false
+          DISABLE_ORGANIZATIONS_PAGE: true
+          DISABLE_USERS_PAGE: true
+        webhook:
+          ALLOWED_HOST_LIST: "*"
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - group: gateway.networking.k8s.io
+          kind: Gateway
+          name: envoy-internal
+          namespace: network
+      hostnames:
+        - git.casenull.ch
+    image:
+      rootless: true
+    test:
+      enabled: false
+    persistence:
+      create: false
+      claimName: forgejo
+    service:
+      ssh:
+        port: 22
+    tcpRoute:
+      enabled: true
+      parentRefs:
+        - name: envoy-internal
+          namespace: network
+          sectionName: ssh

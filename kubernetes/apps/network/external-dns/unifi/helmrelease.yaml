@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: external-dns-unifi
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: external-dns-unifi
+  interval: 30m
+  values:
+    provider:
+      name: webhook
+      webhook:
+        image:
+          repository: ghcr.io/home-operations/external-dns-unifi-webhook
+          tag: 0.10.14@sha256:2d56637e230de7eaeda83388a79ec633c94910e77503141bc6a1a5492eecdd7e
+        env:
+          - name: LOG_LEVEL
+            value: info
+          - name: UNIFI_HOST
+            value: https://172.16.1.1
+          - name: UNIFI_API_KEY
+            valueFrom:
+              secretKeyRef:
+                name: unifi-credentials
+                key: UNIFI_API_KEY
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http-webhook
+          initialDelaySeconds: 10
+          timeoutSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http-webhook
+          initialDelaySeconds: 10
+          timeoutSeconds: 5
+    sources:
+      - gateway-httproute
+    domainFilters:
+      - casenull.ch
+    registry: txt
+    txtOwnerId: main
+    txtPrefix: k8s.main.%{record_type}-
+    policy: sync
+    logLevel: info
+    triggerLoopOnEvent: true
+    extraArgs:
+      - --gateway-name=envoy-internal

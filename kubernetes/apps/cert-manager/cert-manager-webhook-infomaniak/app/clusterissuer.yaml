@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/clusterissuer_v1.json
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-staging
+spec:
+  acme:
+    email: casenull@pm.me
+    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-staging-account-key
+    solvers:
+      - selector: {}
+        dns01:
+          webhook:
+            groupName: acme.infomaniak.com
+            solverName: infomaniak
+            config:
+              apiTokenSecretRef:
+                name: infomaniak-api-credentials
+                key: api-token
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/clusterissuer_v1.json
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt
+spec:
+  acme:
+    email: casenull@pm.me
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-account-key
+    solvers:
+      - selector: {}
+        dns01:
+          webhook:
+            groupName: acme.infomaniak.com
+            solverName: infomaniak
+            config:
+              apiTokenSecretRef:
+                name: infomaniak-api-credentials
+                key: api-token
