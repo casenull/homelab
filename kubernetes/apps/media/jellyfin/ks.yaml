@@ -5,6 +5,7 @@ metadata:
   name: jellyfin
 spec:
   components:
+    - ../../../../components/gpu
     - ../../../../components/kopiur/backup
   interval: 1h
   path: ./kubernetes/apps/media/jellyfin/app

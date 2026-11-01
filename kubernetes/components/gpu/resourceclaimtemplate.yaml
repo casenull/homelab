@@ -10,3 +10,5 @@ spec:
         - name: gpu
           exactly:
             deviceClassName: gpu.intel.com
+            allocationMode: All
+            adminAccess: true
