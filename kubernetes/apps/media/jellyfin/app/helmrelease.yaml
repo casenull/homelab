@@ -80,15 +80,12 @@ spec:
           - path: /data
       tmpfs:
         type: emptyDir
-        advancedMounts:
-          jellyfin:
-            app:
-              - path: /cache
-                subPath: cache
-              - path: /tmp
-                subPath: tmp
-              - path: /transcode
-                subPath: transcode
+        sizeLimit: 20Gi # Transcodes
+        globalMounts:
+          - path: /cache
+            subPath: cache
+          - path: /tmp
+            subPath: tmp
     route:
       app:
         hostnames:

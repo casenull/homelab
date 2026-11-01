@@ -6,8 +6,8 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # Run a debug pod on a node
 debug-node node:
-    kubectl debug node/{{ node }} -n default -it --image=mirror.gcr.io/alpine:latest --profile=sysadmin
-    kubectl delete pod -n default -l app.kubernetes.io/managed-by=kubectl-debug --field-selector spec.nodeName={{ node }} --ignore-not-found
+    kubectl debug node/{{ node }} -n kube-system -it --image=mirror.gcr.io/alpine:latest --profile=sysadmin
+    kubectl delete pod -n kube-system -l app.kubernetes.io/managed-by=kubectl-debug --field-selector spec.nodeName={{ node }} --ignore-not-found
 
 # Browse a PVC
 browse-pvc namespace claim:
