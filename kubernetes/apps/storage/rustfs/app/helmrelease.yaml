@@ -1,0 +1,109 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: rustfs
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: rustfs
+  interval: 30m
+  values:
+    controllers:
+      rustfs:
+        strategy: Recreate
+        pod:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+        containers:
+          app:
+            image:
+              repository: docker.io/rustfs/rustfs
+              tag: 1.0.4@sha256:ed9210d6411d77ffceb70d94b964a3cb7d225983368bc25bebe01e995293dcc2
+            args:
+              - /data
+            env:
+              TZ: Europe/Zurich
+              RUSTFS_ADDRESS: :9000
+              RUSTFS_CONSOLE_ADDRESS: :9001
+              RUSTFS_CONSOLE_ENABLE: "true"
+              RUSTFS_BROWSER_REDIRECT_URL: https://rustfs.casenull.ch
+              RUSTFS_SERVER_DOMAINS: s3-rustfs.casenull.ch
+              RUSTFS_OBS_LOG_DIRECTORY: ""
+            envFrom:
+              - secretRef:
+                  name: rustfs
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: 9000
+                  initialDelaySeconds: 30
+                  periodSeconds: 30
+                  timeoutSeconds: 10
+                  failureThreshold: 6
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: 9000
+                  initialDelaySeconds: 30
+                  periodSeconds: 30
+                  timeoutSeconds: 10
+                  failureThreshold: 6
+              startup:
+                enabled: false
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+    service:
+      app:
+        ports:
+          http:
+            port: 9001
+          s3:
+            port: 9000
+    route:
+      app:
+        hostnames:
+          - rustfs.casenull.ch
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - name: rustfs
+                port: 9001
+      s3:
+        hostnames:
+          - s3-rustfs.casenull.ch
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - name: rustfs
+                port: 9000
+    persistence:
+      data:
+        size: 100Gi
+        storageClass: zfs
+        accessMode: ReadWriteOnce
+        globalMounts:
+          - path: /data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
