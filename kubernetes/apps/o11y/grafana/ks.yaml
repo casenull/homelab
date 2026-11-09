@@ -4,6 +4,8 @@ kind: Kustomization
 metadata:
   name: grafana-operator
 spec:
+  dependsOn:
+    - name: prometheus-operator-crds
   interval: 1h
   path: ./kubernetes/apps/o11y/grafana/operator
   prune: true
@@ -12,6 +14,7 @@ spec:
     name: flux-system
     namespace: flux-system
   targetNamespace: o11y
+  wait: true
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1

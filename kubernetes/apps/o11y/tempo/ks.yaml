@@ -4,6 +4,9 @@ kind: Kustomization
 metadata:
   name: tempo
 spec:
+  dependsOn:
+    - name: prometheus-operator-crds
+    - name: grafana-operator
   interval: 1h
   path: ./kubernetes/apps/o11y/tempo/app
   prune: true
