@@ -1,0 +1,45 @@
+apiVersion: collectors.grafana.com/v1alpha1
+kind: Alloy
+metadata:
+  name: alloy-receiver
+spec:
+  global:
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+  controller:
+    type: statefulset
+    replicas: 1
+    volumes:
+      extra:
+        - name: tmp
+          emptyDir: {}
+  alloy:
+    configMap:
+      create: false
+      name: alloy-receiver-config
+      key: config.alloy
+    extraPorts:
+      - name: otlp-grpc
+        port: 4317
+        targetPort: 4317
+        protocol: TCP
+        appProtocol: grpc
+      - name: otlp-http
+        port: 4318
+        targetPort: 4318
+        protocol: TCP
+        appProtocol: http
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop:
+          - ALL
+    mounts:
+      extra:
+        - name: tmp
+          mountPath: /tmp
