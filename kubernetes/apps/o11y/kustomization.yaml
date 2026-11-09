@@ -9,3 +9,4 @@ resources:
   - ./loki/ks.yaml
   - ./tempo/ks.yaml
   - ./grafana/ks.yaml
+  - ./alloy/ks.yaml
