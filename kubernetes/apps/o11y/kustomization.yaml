@@ -10,3 +10,4 @@ resources:
   - ./tempo/ks.yaml
   - ./grafana/ks.yaml
   - ./alloy/ks.yaml
+  - ./smartctl-exporter/ks.yaml
