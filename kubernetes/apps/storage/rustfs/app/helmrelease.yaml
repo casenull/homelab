@@ -32,7 +32,7 @@ spec:
               RUSTFS_CONSOLE_ADDRESS: :9001
               RUSTFS_CONSOLE_ENABLE: "true"
               RUSTFS_BROWSER_REDIRECT_URL: https://rustfs.casenull.ch
-              RUSTFS_SERVER_DOMAINS: s3-rustfs.casenull.ch
+              RUSTFS_SERVER_DOMAINS: s3.casenull.ch
               RUSTFS_OBS_LOG_DIRECTORY: ""
             envFrom:
               - secretRef:
