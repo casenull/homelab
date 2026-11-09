@@ -1,0 +1,167 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: mimir
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: mimir
+  interval: 30m
+  values:
+    controllers:
+      mimir:
+        type: statefulset
+        statefulset:
+          volumeClaimTemplates:
+            # Temporary storage until offload to S3
+            - name: data
+              accessMode: ReadWriteOnce
+              size: 10Gi
+              storageClass: zfs
+              globalMounts:
+                - path: /data
+        containers:
+          app:
+            image:
+              repository: docker.io/grafana/mimir
+              tag: 3.2.4
+            args:
+              - -config.file=/config/mimir.yaml
+              - -config.expand-env=true
+              - -target=all # Monolithic mode
+            envFrom:
+              - secretRef:
+                  name: mimir
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /ready
+                    port: 8080
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    configMaps:
+      config:
+        data:
+          mimir.yaml: |
+            multitenancy_enabled: false
+
+            usage_stats:
+              enabled: false
+
+            server:
+              http_listen_port: 8080
+              grpc_listen_port: 9095
+              log_level: info
+
+            common:
+              storage:
+                backend: s3
+                s3:
+                  endpoint: rustfs.storage.svc.cluster.local:9000
+                  region: us-east-1
+                  bucket_name: mimir
+                  bucket_lookup_type: path
+                  insecure: true
+                  access_key_id: ${AWS_ACCESS_KEY_ID}
+                  secret_access_key: ${AWS_SECRET_ACCESS_KEY}
+
+            blocks_storage:
+              storage_prefix: blocks
+              bucket_store:
+                sync_dir: /data/tsdb-sync
+              tsdb:
+                dir: /data/tsdb
+
+            alertmanager_storage:
+              storage_prefix: alertmanager
+
+            ruler_storage:
+              storage_prefix: ruler
+
+            activity_tracker:
+              filepath: /data/metrics-activity.log
+
+            alertmanager:
+              data_dir: /data/alertmanager
+              external_url: http://mimir.o11y.svc.cluster.local:8080/alertmanager
+              fallback_config_file: /config/alertmanager.yaml
+              sharding_ring:
+                replication_factor: 1
+
+            compactor:
+              data_dir: /data/compactor
+
+            ingester:
+              ring:
+                replication_factor: 1
+
+            ruler:
+              rule_path: /data/ruler
+              alertmanager_url: http://localhost:8080/alertmanager
+
+            store_gateway:
+              sharding_ring:
+                replication_factor: 1
+
+            limits:
+              compactor_blocks_retention_period: 90d
+              ingestion_rate: 50000
+              ingestion_burst_size: 500000
+              max_global_series_per_user: 1000000
+              native_histograms_ingestion_enabled: true
+              out_of_order_time_window: 10m
+              promote_otel_resource_attributes: k8s.namespace.name,k8s.pod.name,k8s.container.name,k8s.node.name,k8s.deployment.name,k8s.statefulset.name,k8s.daemonset.name,k8s.job.name,k8s.cronjob.name,service.version
+              ruler_max_rule_groups_per_tenant: 0
+              ruler_max_rules_per_rule_group: 0
+
+          alertmanager.yaml: |
+            route:
+              receiver: "null"
+              group_by: [alertname, namespace]
+              group_wait: 30s
+              group_interval: 5m
+              repeat_interval: 12h
+            receivers:
+              - name: "null"
+            inhibit_rules:
+              - source_matchers: [severity="critical"]
+                target_matchers: [severity="warning"]
+                equal: [alertname, namespace]
+    persistence:
+      config:
+        type: configMap
+        identifier: config
+        globalMounts:
+          - path: /config
+    service:
+      app:
+        ports:
+          http:
+            port: 8080
+          grpc:
+            port: 9095
+    serviceMonitor:
+      app:
+        service:
+          identifier: app
+        endpoints:
+          - port: http
+            scheme: http
+            path: /metrics
+            interval: 1m
+            scrapeTimeout: 10s

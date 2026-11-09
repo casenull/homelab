@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tempo
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: tempo
+  interval: 30m
+  values:
+    controllers:
+      tempo:
+        type: statefulset
+        statefulset:
+          volumeClaimTemplates:
+            # Temporary storage until offload to S3
+            - name: data
+              accessMode: ReadWriteOnce
+              size: 2Gi
+              storageClass: zfs
+              globalMounts:
+                - path: /var/tempo
+        containers:
+          app:
+            image:
+              repository: docker.io/grafana/tempo
+              tag: 3.1.1
+            args:
+              - -config.file=/conf/tempo.yaml
+              - -config.expand-env=true
+              - -target=all # Monolithic mode
+            envFrom:
+              - secretRef:
+                  name: tempo
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /ready
+                    port: 3200
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    configMaps:
+      config:
+        data:
+          tempo.yaml: |
+            multitenancy_enabled: false
+
+            usage_report:
+              reporting_enabled: false
+
+            server:
+              http_listen_port: 3200
+              grpc_listen_port: 9095
+              log_level: info
+
+            distributor:
+              receivers:
+                otlp:
+                  protocols:
+                    grpc:
+                      endpoint: 0.0.0.0:4317
+
+            storage:
+              trace:
+                backend: s3
+                s3:
+                  endpoint: rustfs.storage.svc.cluster.local:9000
+                  region: us-east-1
+                  bucket: tempo
+                  forcepathstyle: true
+                  insecure: true
+                  access_key: ${AWS_ACCESS_KEY_ID}
+                  secret_key: ${AWS_SECRET_ACCESS_KEY}
+                wal:
+                  path: /var/tempo/wal
+
+            backend_scheduler:
+              provider:
+                compaction:
+                  compaction:
+                    block_retention: 168h
+
+            backend_worker:
+              compaction:
+                block_retention: 168h
+
+            metrics_generator:
+              registry:
+                external_labels:
+                  source: tempo
+              storage:
+                path: /var/tempo/generator/wal
+                remote_write:
+                  - url: http://mimir.o11y.svc.cluster.local:8080/api/v1/push
+
+            overrides:
+              defaults:
+                metrics_generator:
+                  processors:
+                    - service-graphs
+                    - span-metrics
+    persistence:
+      config:
+        type: configMap
+        identifier: config
+        globalMounts:
+          - path: /conf
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+    service:
+      app:
+        ports:
+          http:
+            port: 3200
+          grpc:
+            port: 9095
+          otlp-grpc:
+            port: 4317
+            appProtocol: grpc
+    serviceMonitor:
+      app:
+        service:
+          identifier: app
+        endpoints:
+          - port: http
+            scheme: http
+            path: /metrics
+            interval: 1m
+            scrapeTimeout: 10s
