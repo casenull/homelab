@@ -88,7 +88,7 @@ spec:
                 port: 9001
       s3:
         hostnames:
-          - s3-rustfs.casenull.ch
+          - s3.casenull.ch
         parentRefs:
           - name: envoy-internal
             namespace: network
@@ -98,9 +98,7 @@ spec:
                 port: 9000
     persistence:
       data:
-        size: 100Gi
-        storageClass: zfs
-        accessMode: ReadWriteOnce
+        existingClaim: rustfs
         globalMounts:
           - path: /data
       tmp:
