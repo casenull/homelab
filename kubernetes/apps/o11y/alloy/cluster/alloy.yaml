@@ -1,0 +1,30 @@
+apiVersion: collectors.grafana.com/v1alpha1
+kind: Alloy
+metadata:
+  name: alloy-cluster
+spec:
+  global:
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+  controller:
+    type: statefulset
+    replicas: 1
+  alloy:
+    configMap:
+      create: false
+      name: alloy-cluster-config
+      key: config.alloy
+    clustering:
+      enabled: true
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop:
+          - ALL
+  serviceMonitor:
+    enabled: true

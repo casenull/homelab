@@ -1,0 +1,68 @@
+logging {
+	level  = "info"
+	format = "logfmt"
+}
+
+livedebugging {
+	enabled = true
+}
+
+// Destinations
+
+prometheus.remote_write "mimir" {
+	endpoint {
+		url = "http://mimir.o11y.svc.cluster.local:8080/api/v1/push"
+	}
+}
+
+// Prometheus Operator CRs
+
+prometheus.operator.servicemonitors "default" {
+	forward_to = [prometheus.remote_write.mimir.receiver]
+
+	clustering {
+		enabled = true
+	}
+}
+
+prometheus.operator.podmonitors "default" {
+	forward_to = [prometheus.remote_write.mimir.receiver]
+
+	clustering {
+		enabled = true
+	}
+}
+
+prometheus.operator.probes "default" {
+	forward_to = [prometheus.remote_write.mimir.receiver]
+
+	clustering {
+		enabled = true
+	}
+}
+
+// PrometheusRule CRs apply to mimir by default ...
+
+mimir.rules.kubernetes "default" {
+	address = "http://mimir.o11y.svc.cluster.local:8080"
+
+	rule_selector {
+		match_expression {
+			key      = "o11y/ruler"
+			operator = "NotIn"
+			values   = ["loki"]
+		}
+	}
+}
+
+// ... unless labelled otherwise
+
+loki.rules.kubernetes "default" {
+	address = "http://loki.o11y.svc.cluster.local:3100"
+
+	rule_selector {
+		match_labels = {
+			"o11y/ruler" = "loki",
+		}
+	}
+}
