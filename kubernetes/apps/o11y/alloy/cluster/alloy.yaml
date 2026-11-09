@@ -13,6 +13,10 @@ spec:
   controller:
     type: statefulset
     replicas: 1
+    volumes:
+      extra:
+        - name: tmp
+          emptyDir: {}
   alloy:
     configMap:
       create: false
@@ -26,5 +30,9 @@ spec:
       capabilities:
         drop:
           - ALL
+    mounts:
+      extra:
+        - name: tmp
+          mountPath: /tmp
   serviceMonitor:
     enabled: true
