@@ -8,3 +8,4 @@ resources:
   - ./mimir/ks.yaml
   - ./loki/ks.yaml
   - ./tempo/ks.yaml
+  - ./grafana/ks.yaml
