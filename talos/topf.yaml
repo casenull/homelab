@@ -1,7 +1,7 @@
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
 kubernetesVersion: 1.37.2
 # renovate: datasource=custom.talos-factory depName=siderolabs/talos
-talosVersion: 1.14.5
+talosVersion: 1.14.6
 
 clusterEndpoint: https://k8s.casenull.internal:6443
 clusterName: nyx
