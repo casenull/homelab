@@ -23,3 +23,30 @@ spec:
     enabled: false
     authentication:
       enabled: false
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/renovate-operator.mogenius.com/renovatejob_v1alpha1.json
+apiVersion: renovate-operator.mogenius.com/v1alpha1
+kind: RenovateJob
+metadata:
+  name: forgejo-casenull
+spec:
+  provider:
+    name: forgejo
+    endpoint: https://git.casenull.ch/api/v1
+  discoveryFilters:
+    - casenull/*
+  extraEnv:
+    - name: LOG_LEVEL
+      value: debug
+  image: ghcr.io/renovatebot/renovate:44.240.0
+  parallelism: 5
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  schedule: 0 * * * *
+  secretRef: forgejo-renovate-token
+  webhook:
+    enabled: false
+    authentication:
+      enabled: false
