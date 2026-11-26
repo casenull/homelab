@@ -22,7 +22,7 @@ spec:
           app:
             image:
               repository: docker.io/yattee/yattee-server
-              tag: 1.0.10
+              tag: 1.0.11
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
