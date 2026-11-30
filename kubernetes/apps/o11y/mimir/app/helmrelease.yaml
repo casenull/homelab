@@ -25,7 +25,7 @@ spec:
           app:
             image:
               repository: docker.io/grafana/mimir
-              tag: 3.2.6
+              tag: 3.2.7
             args:
               - -config.file=/config/mimir.yaml
               - -config.expand-env=true
