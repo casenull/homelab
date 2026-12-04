@@ -98,6 +98,12 @@ spec:
         parentRefs:
           - name: envoy-internal
             namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: 8096
+            timeouts:
+              request: 0s
     service:
       app:
         ports:
