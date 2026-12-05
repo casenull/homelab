@@ -6,3 +6,4 @@ resources:
   - ./gatewayclass.yaml
   - ./gateway.yaml
   - ./httproute.yaml
+  - ./backendtrafficpolicy.yaml

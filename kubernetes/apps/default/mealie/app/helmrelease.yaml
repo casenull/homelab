@@ -62,6 +62,10 @@ spec:
         existingClaim: mealie
         globalMounts:
           - path: /app/data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
     route:
       app:
         hostnames:
