@@ -7,3 +7,4 @@ customization:
       - siderolabs/intel-npu
       - siderolabs/intel-ucode
       - siderolabs/zfs
+      - siderolabs/realtek-firmware
