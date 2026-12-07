@@ -1,5 +1,18 @@
-# New `BondConfig` has no `primary` field until Talos 1.15: https://github.com/siderolabs/talos/issues/13969
-# Migrate to BondConfig once it lands.
+# Migrate to BondConfig once topf supports Talos 1.15
+# apiVersion: v1alpha1
+# kind: BondConfig
+# name: bond0
+# links:
+#   - enp2s0 # RTL8127 10 GbE
+#   - enp129s0 # RTL8125 2.5 GbE
+# bondMode: active-backup
+# miimon: 100
+# addresses:
+#   - address: 172.16.1.11/24
+# routes:
+#   - gateway: 172.16.1.1
+# primary: enp2s0
+# primaryReselect: always
 machine:
   network:
     interfaces:
