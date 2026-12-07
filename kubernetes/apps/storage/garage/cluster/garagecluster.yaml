@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/garage.rajsingh.info/garagecluster_v1beta2.json
+apiVersion: garage.rajsingh.info/v1beta2
+kind: GarageCluster
+metadata:
+  name: garage
+spec:
+  zone: home
+  replication:
+    factor: 1
+    consistencyMode: consistent
+  database:
+    engine: sqlite # https://garagehq.deuxfleurs.fr/documentation/cookbook/real-world/#best-practices
+  s3Api:
+    region: garage
+  storage:
+    replicas: 1
+    metadataAutoSnapshotInterval: 6h
+    metadata:
+      size: 5Gi
+      storageClassName: zfs
+      dataSourceRef:
+        apiGroup: kopiur.home-operations.com
+        kind: Restore
+        name: garage-metadata
+    data:
+      size: 100Gi
+      storageClassName: zfs
+      dataSourceRef:
+        apiGroup: kopiur.home-operations.com
+        kind: Restore
+        name: garage-data
+  admin:
+    adminTokenSecretRef:
+      name: garage-admin-token
+      key: admin-token
+  monitoring:
+    enabled: true

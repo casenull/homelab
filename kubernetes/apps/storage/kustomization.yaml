@@ -6,3 +6,4 @@ resources:
   - ./namespace.yaml
   - ./zfs-localpv/ks.yaml
   - ./rustfs/ks.yaml
+  - ./garage/ks.yaml

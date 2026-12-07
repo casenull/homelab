@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: garage-prometheus
+spec:
+  allowCrossNamespaceImport: true
+  datasources:
+    - datasourceName: Mimir
+      inputName: DS_PROMETHEUS
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana
+  url: https://raw.githubusercontent.com/rajsinghtech/garage-operator/refs/tags/v0.9.2/charts/garage-operator/dashboards/garage-prometheus.json
