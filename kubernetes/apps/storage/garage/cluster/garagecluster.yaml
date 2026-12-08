@@ -15,6 +15,18 @@ spec:
   storage:
     replicas: 1
     metadataAutoSnapshotInterval: 6h
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+    containerSecurityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop:
+          - ALL
     metadata:
       size: 5Gi
       storageClassName: zfs
