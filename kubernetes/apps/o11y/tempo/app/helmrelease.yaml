@@ -30,9 +30,27 @@ spec:
               - -config.file=/conf/tempo.yaml
               - -config.expand-env=true
               - -target=all # Monolithic mode
-            envFrom:
-              - secretRef:
-                  name: tempo
+            env:
+              S3_HOST:
+                valueFrom:
+                  secretKeyRef:
+                    name: tempo-garage
+                    key: host
+              S3_REGION:
+                valueFrom:
+                  secretKeyRef:
+                    name: tempo-garage
+                    key: region
+              S3_ACCESS_KEY_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: tempo-garage
+                    key: access-key-id
+              S3_SECRET_ACCESS_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: tempo-garage
+                    key: secret-access-key
             probes:
               readiness:
                 enabled: true
@@ -79,13 +97,13 @@ spec:
               trace:
                 backend: s3
                 s3:
-                  endpoint: rustfs.storage.svc.cluster.local:9000
-                  region: us-east-1
+                  endpoint: ${S3_HOST}
+                  region: ${S3_REGION}
                   bucket: tempo
                   forcepathstyle: true
                   insecure: true
-                  access_key: ${AWS_ACCESS_KEY_ID}
-                  secret_key: ${AWS_SECRET_ACCESS_KEY}
+                  access_key: ${S3_ACCESS_KEY_ID}
+                  secret_key: ${S3_SECRET_ACCESS_KEY}
                 wal:
                   path: /var/tempo/wal
 
