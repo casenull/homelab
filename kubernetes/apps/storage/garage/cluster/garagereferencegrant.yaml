@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/garage.rajsingh.info/garagereferencegrant_v1beta1.json
+apiVersion: garage.rajsingh.info/v1beta1
+kind: GarageReferenceGrant
+metadata:
+  name: garage
+spec:
+  from:
+    - kind: GarageBucket
+      namespace: o11y
+    - kind: GarageKey
+      namespace: o11y
+  to:
+    - kind: GarageCluster
+      name: garage

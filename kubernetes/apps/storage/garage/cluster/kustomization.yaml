@@ -7,4 +7,5 @@ resources:
   - ./snapshotschedule.yaml
   - ./restore.yaml
   - ./garagecluster.yaml
+  - ./garagereferencegrant.yaml
   - ./grafanadashboard.yaml

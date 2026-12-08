@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/garage.rajsingh.info/garagebucket_v1beta1.json
+apiVersion: garage.rajsingh.info/v1beta1
+kind: GarageBucket
+metadata:
+  name: mimir
+spec:
+  clusterRef:
+    name: garage
+    namespace: storage
