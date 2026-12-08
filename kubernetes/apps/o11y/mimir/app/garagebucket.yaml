@@ -7,3 +7,4 @@ spec:
   clusterRef:
     name: garage
     namespace: storage
+  deletionPolicy: Retain

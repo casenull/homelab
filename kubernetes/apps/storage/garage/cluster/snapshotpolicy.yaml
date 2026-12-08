@@ -25,9 +25,12 @@ spec:
     keepHourly: 24
     keepDaily: 7
     keepWeekly: 4
+  # BUG: Two PVC entries did not work, only sources[0] was processed.
+  # Selection by labels instead.
   sources:
-    - pvc: # Metadata first so it never references data older than it
-        name: metadata-garage-storage-0-0
-    - pvc:
-        name: data-garage-storage-0-0
+    - pvcSelector:
+        labelSelector:
+          matchLabels:
+            garage.rajsingh.info/cluster: garage
+            garage.rajsingh.info/tier: storage
   volumeSnapshotClassName: zfs
