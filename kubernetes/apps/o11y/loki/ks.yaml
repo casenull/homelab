@@ -7,6 +7,8 @@ spec:
   dependsOn:
     - name: prometheus-operator-crds
     - name: grafana-operator
+    - name: garage-cluster # GarageReferenceGrant must exist before bucket and key
+      namespace: storage
   interval: 1h
   path: ./kubernetes/apps/o11y/loki/app
   prune: true
