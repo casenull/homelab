@@ -4,7 +4,6 @@ kind: Kustomization
 resources:
   - ./ocirepository.yaml
   - ./helmrelease.yaml
-  - ./externalsecret.yaml
   - ./garagebucket.yaml
   - ./garagekey.yaml
   - ./grafanadatasource.yaml
