@@ -78,7 +78,7 @@ spec:
         accessMode: ReadWriteOnce
         suffix: metadata
         globalMounts:
-          - path: /metadata
+          - path: /config/metadata
       media:
         existingClaim: media
         globalMounts:
