@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.alloy linguist-detectable linguist-language=HCL
+*.json linguist-detectable
+*.json5 linguist-detectable
+*.md linguist-detectable
+*.sh linguist-detectable
+*.toml linguist-detectable
+*.yaml linguist-detectable
+*.yaml.tpl linguist-detectable linguist-language=YAML
+*.yml linguist-detectable
