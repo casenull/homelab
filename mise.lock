@@ -47,13 +47,13 @@ url = "https://github.com/postfinance/topf/releases/download/v0.6.2/topf_linux_a
 url_api = "https://api.github.com/repos/postfinance/topf/releases/assets/668624308"
 
 [[tools.helm]]
-version = "4.3.0"
+version = "4.3.3"
 backend = "aqua:helm/helm"
-specifiers = ["4.3.0"]
+specifiers = ["4.3.3"]
 
 [tools.helm."platforms.linux-x64"]
-checksum = "sha256:86584a54def73570558f66f5111cc53dfed56689637ae32c1201205d494f54fb"
-url = "https://get.helm.sh/helm-v4.3.0-linux-amd64.tar.gz"
+checksum = "sha256:6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656"
+url = "https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz"
 
 [[tools.kubectl]]
 version = "1.37.2"
