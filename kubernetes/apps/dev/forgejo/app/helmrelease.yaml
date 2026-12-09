@@ -24,6 +24,7 @@ spec:
         server:
           APP_DATA_PATH: /data/forgejo
           ROOT_URL: https://git.casenull.ch
+          LANDING_PAGE: explore
           SSH_DOMAIN: git.casenull.ch
           SSH_PORT: 22
           SSH_LISTEN_PORT: 2222

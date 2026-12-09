@@ -22,7 +22,7 @@ spec:
         - notification-controller
       sync:
         kind: GitRepository
-        url: ssh://git@github.com/casenull/homelab.git
+        url: ssh://git@github.com/casenull/homelab-archive.git
         ref: refs/heads/main
         path: kubernetes/flux/cluster
         pullSecret: github-token
