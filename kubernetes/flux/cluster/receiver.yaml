@@ -2,7 +2,7 @@
 apiVersion: notification.toolkit.fluxcd.io/v1
 kind: Receiver
 metadata:
-  name: stealth
+  name: sandbox
   namespace: flux-system
 spec:
   type: github
@@ -10,13 +10,13 @@ spec:
     - ping
     - push
   secretRef:
-    name: stealth-webhook-token
+    name: sandbox-webhook-token
   resources:
     - apiVersion: source.toolkit.fluxcd.io/v1
       kind: GitRepository
-      name: stealth
+      name: sandbox
       namespace: flux-system
     - apiVersion: kustomize.toolkit.fluxcd.io/v1
       kind: Kustomization
-      name: stealth-apps
+      name: sandbox-apps
       namespace: flux-system

@@ -2,15 +2,15 @@
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: GitRepository
 metadata:
-  name: stealth
+  name: sandbox
   namespace: flux-system
 spec:
   interval: 1h
   ref:
     name: refs/heads/main
   secretRef:
-    name: stealth-token
-  url: ssh://git@git.casenull.ch/casenull/stealth.git
+    name: sandbox-token
+  url: ssh://git@git.casenull.ch/casenull/sandbox.git
   include:
     - repository:
         name: flux-system
