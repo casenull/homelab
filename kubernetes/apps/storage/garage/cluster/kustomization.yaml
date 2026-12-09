@@ -4,7 +4,7 @@ kind: Kustomization
 resources:
   - ./externalsecret.yaml
   - ./snapshotpolicy.yaml
-  - ./snapshotschedule.yaml
+  # - ./snapshotschedule.yaml # Paused for now, only contains metrics
   - ./restore.yaml
   - ./garagecluster.yaml
   - ./garagereferencegrant.yaml

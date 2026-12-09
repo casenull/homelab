@@ -27,6 +27,7 @@ spec:
     keepWeekly: 4
   # BUG: Two PVC entries did not work, only sources[0] was processed.
   # Selection by labels instead.
+  # This might not keep metadata and data compatible, so it needs verification.
   sources:
     - pvcSelector:
         labelSelector:
