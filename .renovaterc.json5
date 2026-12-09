@@ -2,6 +2,7 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: [
     "github>home-operations/renovate-presets#12.0.0",
+    "github>home-operations/renovate-presets//apps/grafanaDashboards.json5#12.0.0",
     "github>home-operations/renovate-presets//apps/talosFactory.json5#12.0.0",
     ":timezone(Europe/Zurich)",
   ],
@@ -34,6 +35,14 @@
       automergeType: "pr",
       ignoreTests: true,
       schedule: ["before 6am on Monday"],
+    },
+    {
+      description: "Auto-merge Grafana dashboards",
+      matchDatasources: ["custom.grafana-dashboards"],
+      matchUpdateTypes: ["major"],
+      automerge: true,
+      automergeType: "branch",
+      ignoreTests: true,
     },
     {
       description: "Auto-merge Renovate Presets",
