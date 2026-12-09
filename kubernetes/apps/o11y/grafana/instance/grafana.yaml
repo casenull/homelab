@@ -21,7 +21,9 @@ spec:
     news:
       news_feed_enabled: "false"
     plugins:
+      disable_plugins: grafana-exploretraces-app,grafana-lokiexplore-app,grafana-metricsdrilldown-app,grafana-pyroscope-app
       plugin_admin_enabled: "false"
+      preinstall_auto_update: "false"
     server:
       enable_gzip: "true"
       root_url: https://grafana.casenull.ch
@@ -58,6 +60,10 @@ spec:
             runAsGroup: 1000
             fsGroup: 1000
             fsGroupChangePolicy: OnRootMismatch
+          volumes:
+            - name: grafana-data
+              persistentVolumeClaim:
+                claimName: grafana-pvc
   httpRoute:
     spec:
       hostnames:
@@ -65,3 +71,11 @@ spec:
       parentRefs:
         - name: envoy-internal
           namespace: network
+  persistentVolumeClaim:
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 1Gi
+      storageClassName: zfs
