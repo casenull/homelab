@@ -25,7 +25,7 @@ spec:
           app:
             image:
               repository: docker.io/grafana/tempo
-              tag: 3.1.1
+              tag: 3.1.2
             args:
               - -config.file=/conf/tempo.yaml
               - -config.expand-env=true
