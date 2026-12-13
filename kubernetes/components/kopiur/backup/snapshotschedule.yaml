@@ -7,5 +7,5 @@ spec:
   policyRef:
     name: ${APP}
   schedule:
-    # Once per hour on a hashed (stable) minute
-    cron: H * * * *
+    # Default: once per hour on a hashed (stable) minute
+    cron: ${KOPIUR_SCHEDULE:="H * * * *"}

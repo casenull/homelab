@@ -11,7 +11,7 @@ spec:
   groupBy: None # Would require VolumeGroupSnapshot
   mover:
     cache:
-      capacity: ${KOPIUR_CAPACITY:=5Gi}
+      capacity: ${KOPIUR_CACHE_CAPACITY:=${KOPIUR_CAPACITY:=5Gi}}
       mode: Persistent
       storageClassName: zfs
     securityContext:
@@ -21,10 +21,12 @@ spec:
     kind: ClusterRepository
     name: backblaze
   retention:
-    keepLatest: 3
-    keepHourly: 24
-    keepDaily: 7
-    keepWeekly: 4
+    keepLatest: ${KOPIUR_KEEP_LATEST:=3}
+    keepHourly: ${KOPIUR_KEEP_HOURLY:=24}
+    keepDaily: ${KOPIUR_KEEP_DAILY:=7}
+    keepWeekly: ${KOPIUR_KEEP_WEEKLY:=4}
+    keepMonthly: ${KOPIUR_KEEP_MONTHLY:=0}
+    keepAnnual: ${KOPIUR_KEEP_ANNUAL:=0}
   sources:
     - pvc:
         name: "${KOPIUR_CLAIM:-${APP}}"
