@@ -8,6 +8,9 @@ backend = "aqua:controlplaneio-fluxcd/flux-operator"
 specifiers = ["latest"]
 
 [tools.flux-operator."platforms.linux-x64"]
+checksum = "sha256:c80fbf938cb8e107b397805d5d2407ad2eb64250c5e9a6c5343f99d2a79be2a2"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/flux-operator_0.65.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/860863016"
 provenance = "github-attestations"
 
 [[tools.flux2]]
