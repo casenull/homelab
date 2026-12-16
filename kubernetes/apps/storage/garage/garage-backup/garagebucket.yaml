@@ -4,7 +4,7 @@ kind: GarageBucket
 metadata:
   name: cnpg-backup
 spec:
-  # bucketId: # TODO: pin to status.bucketId so a restored bucket is adopted by the operator
+  bucketId: 79fce70dde4461f988a6138410ad0d0c54ef18d2113e27cb5b382f075473bb40
   clusterRef:
     name: garage-backup
   deletionPolicy: Retain
