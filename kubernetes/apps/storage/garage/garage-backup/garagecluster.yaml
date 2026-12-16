@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/garage.rajsingh.info/garagecluster_v1beta2.json
+apiVersion: garage.rajsingh.info/v1beta2
+kind: GarageCluster
+metadata:
+  name: garage-backup
+spec:
+  admin:
+    adminTokenSecretRef:
+      name: garage-backup
+      key: GARAGE_ADMIN_TOKEN
+  database:
+    engine: sqlite
+  image: docker.io/dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
+  layoutPolicy: Manual
+  replication:
+    consistencyMode: consistent
+    factor: 1
+  s3Api:
+    region: garage
+  storage:
+    containerSecurityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+      readOnlyRootFilesystem: true
+    dataFsync: true
+    metadataAutoSnapshotInterval: 6h
+    metadataFsync: true
+    replicas: 0
+    securityContext:
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+      runAsGroup: 1000
+      runAsNonRoot: true
+      runAsUser: 1000
+  zone: home

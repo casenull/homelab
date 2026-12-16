@@ -11,7 +11,7 @@ spec:
   groupBy: None # Would require VolumeGroupSnapshot
   mover:
     cache:
-      capacity: ${KOPIUR_CACHE_CAPACITY:=${KOPIUR_CAPACITY:=5Gi}}
+      capacity: ${KOPIUR_CACHE_CAPACITY:=5Gi}
       mode: Persistent
       storageClassName: zfs
     securityContext:

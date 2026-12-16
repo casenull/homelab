@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/garage.rajsingh.info/garagenode_v1beta1.json
+apiVersion: garage.rajsingh.info/v1beta1
+kind: GarageNode
+metadata:
+  name: garage-backup-0
+spec:
+  capacity: ${KOPIUR_CAPACITY}
+  clusterRef:
+    name: garage-backup
+  storage:
+    metadata:
+      existingClaim: garage-backup
+      subPath: metadata
+    data:
+      existingClaim: garage-backup
+      subPath: data
+  zone: home

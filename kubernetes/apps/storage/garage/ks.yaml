@@ -29,3 +29,50 @@ spec:
     name: flux-system
     namespace: flux-system
   targetNamespace: storage
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: garage-backup
+spec:
+  components:
+    - ../../../../components/kopiur/backup
+  dependsOn:
+    - name: garage-operator
+  # Wait until PVC is restored and buckets are usable
+  healthCheckExprs:
+    - apiVersion: garage.rajsingh.info/v1beta2
+      kind: GarageCluster
+      current: has(status.conditions) && status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')
+    - apiVersion: garage.rajsingh.info/v1beta1
+      kind: GarageNode
+      current: has(status.conditions) && status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')
+    - apiVersion: garage.rajsingh.info/v1beta1
+      kind: GarageBucket
+      current: has(status.conditions) && status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')
+  healthChecks:
+    - apiVersion: garage.rajsingh.info/v1beta2
+      kind: GarageCluster
+      name: garage-backup
+      namespace: storage
+    - apiVersion: garage.rajsingh.info/v1beta1
+      kind: GarageNode
+      name: garage-backup-0
+      namespace: storage
+    - apiVersion: garage.rajsingh.info/v1beta1
+      kind: GarageBucket
+      name: cnpg-backup
+      namespace: storage
+  interval: 1h
+  path: ./kubernetes/apps/storage/garage/garage-backup
+  postBuild:
+    substitute:
+      APP: garage-backup
+      KOPIUR_CAPACITY: 50Gi
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: storage
