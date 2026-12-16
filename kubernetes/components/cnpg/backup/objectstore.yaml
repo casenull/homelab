@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/barmancloud.cnpg.io/objectstore_v1.json
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: ${APP}
+spec:
+  configuration:
+    destinationPath: s3://${BACKUP_CNPG_BUCKET:=cnpg-backup}/
+    endpointURL: ${BACKUP_CNPG_ENDPOINT:=http://garage-backup.storage.svc.cluster.local:3900}
+    s3Credentials:
+      accessKeyId:
+        name: ${APP}-cnpg-backup
+        key: access-key-id
+      secretAccessKey:
+        name: ${APP}-cnpg-backup
+        key: secret-access-key
+      region:
+        name: ${APP}-cnpg-backup
+        key: region
+    data:
+      compression: gzip
+    wal:
+      compression: gzip
+      maxParallel: 2
+  retentionPolicy: ${BACKUP_CNPG_RETENTION:=30d}

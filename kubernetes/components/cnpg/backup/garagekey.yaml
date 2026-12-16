@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/garage.rajsingh.info/garagekey_v1beta1.json
+apiVersion: garage.rajsingh.info/v1beta1
+kind: GarageKey
+metadata:
+  name: ${APP}-cnpg-backup
+spec:
+  clusterRef:
+    name: garage-backup
+    namespace: storage
+  bucketPermissions:
+    - bucketRef:
+        name: cnpg-backup
+        namespace: storage
+      read: true
+      write: true
