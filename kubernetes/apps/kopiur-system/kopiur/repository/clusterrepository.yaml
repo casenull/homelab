@@ -34,3 +34,11 @@ spec:
       minDuration: 1h
   scheduleDefaults:
     timezone: Europe/Zurich
+  server:
+    namespace: kopiur-system
+    auth:
+      generate: {}
+    readOnly: false
+    service:
+      type: ClusterIP
+      port: 51515
