@@ -10,6 +10,8 @@ spec:
   owner: immich
   extensions:
     - name: vector
+      # Keep in step with pgvector image tag in ./cluster.yaml
+      version: "0.8.7"
     - name: vchord
       # Keep in step with vchord image tag in ./cluster.yaml
       version: "1.5.0"

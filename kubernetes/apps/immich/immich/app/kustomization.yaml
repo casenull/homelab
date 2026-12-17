@@ -4,3 +4,5 @@ kind: Kustomization
 resources:
   - ./cluster.yaml
   - ./database.yaml
+  - ./ocirepository.yaml
+  - ./helmrelease.yaml

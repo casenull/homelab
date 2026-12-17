@@ -6,12 +6,18 @@ metadata:
 spec:
   components:
     - ../../../../components/cnpg/backup
+    - ../../../../components/gpu
+    - ../../../../components/kopiur/backup
   interval: 1h
   path: ./kubernetes/apps/immich/immich/app
   postBuild:
     substitute:
       APP: immich
       BACKUP_CNPG_CLUSTER: immich-postgres
+      KOPIUR_CAPACITY: 500Gi
+      KOPIUR_STORAGECLASS: zfs-media
+      KOPIUR_KEEP_MONTHLY: "12"
+      KOPIUR_KEEP_ANNUAL: "3"
   prune: true
   sourceRef:
     kind: GitRepository
