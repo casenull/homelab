@@ -6,3 +6,4 @@ resources:
   - ./garagecluster.yaml
   - ./garagenode.yaml
   - ./garagebucket.yaml
+  - ./garagereferencegrant.yaml

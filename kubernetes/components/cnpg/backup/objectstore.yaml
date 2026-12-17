@@ -2,7 +2,7 @@
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:
-  name: ${APP}
+  name: ${APP}-postgres
 spec:
   configuration:
     destinationPath: s3://${BACKUP_CNPG_BUCKET:=cnpg-backup}/

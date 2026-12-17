@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/cluster_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: immich-postgres
+  annotations:
+    cnpg.io/skipEmptyWalArchiveCheck: enabled
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie@sha256:9955fe9f9b675c4c4ac3891b96ea58a69dc7e029211c9d6a6cd1b2b68deb57c9
+  enablePDB: false
+  bootstrap:
+    recovery:
+      source: immich-postgres
+      database: immich
+      owner: immich
+  externalClusters:
+    - name: immich-postgres
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: immich-postgres
+          serverName: immich-postgres-pg19
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: immich-postgres
+        serverName: immich-postgres-pg19
+  postgresql:
+    extensions:
+      - name: vchord
+        image:
+          # Keep in step with extension version in ./cluster.yaml
+          # renovate: datasource=docker depName=ghcr.io/pgsty/cnpg/vchord
+          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19
+    shared_preload_libraries:
+      - vchord
+    parameters:
+      max_slot_wal_keep_size: 2GB
+  storage:
+    size: 10Gi
+    storageClass: zfs
