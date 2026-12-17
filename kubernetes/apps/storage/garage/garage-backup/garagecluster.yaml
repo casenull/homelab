@@ -12,8 +12,14 @@ spec:
     engine: sqlite
   image: docker.io/dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
   layoutPolicy: Manual
+  network:
+    # Manually set to keep key IDs consistent so the operator adopts them.
+    rpcSecretRef:
+      name: garage-backup
+      key: GARAGE_RPC_SECRET
   replication:
-    consistencyMode: consistent
+    # Drop old layouts immediately (single node).
+    consistencyMode: degraded
     factor: 1
   s3Api:
     region: garage
