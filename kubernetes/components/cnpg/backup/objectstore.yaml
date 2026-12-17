@@ -5,6 +5,7 @@ metadata:
   name: ${APP}-postgres
 spec:
   configuration:
+    # Don't set serverName here, do in cluster to have custom prefix in shared bucket.
     destinationPath: s3://${BACKUP_CNPG_BUCKET:=cnpg-backup}/
     endpointURL: ${BACKUP_CNPG_ENDPOINT:=http://garage-backup.storage.svc.cluster.local:3900}
     s3Credentials:
