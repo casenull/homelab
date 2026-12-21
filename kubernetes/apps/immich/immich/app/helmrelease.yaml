@@ -32,7 +32,6 @@ spec:
               DB_URL:
                 value: $(DB_URI)?sslmode=verify-full&sslrootcert=/etc/postgres-ca/ca.crt
                 dependsOn: DB_URI
-              IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning:3003
               REDIS_HOSTNAME: immich-valkey
             probes:
               liveness:
@@ -212,6 +211,12 @@ spec:
           valkey:
             app:
               - path: /data
+      cache:
+        type: emptyDir
+        advancedMounts:
+          server:
+            app:
+              - path: /cache
       tmp:
         type: emptyDir
         advancedMounts:
