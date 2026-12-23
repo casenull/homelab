@@ -47,15 +47,14 @@ url_api = "https://api.github.com/repos/home-operations/kopiur/releases/assets/8
 provenance = "github-attestations"
 
 [[tools."github:postfinance/topf"]]
-version = "0.6.2"
+version = "0.7.0-rc.1"
 backend = "github:postfinance/topf"
-specifiers = ["0.6.2"]
+specifiers = ["0.7.0-rc.1"]
 
 [tools."github:postfinance/topf"."platforms.linux-x64"]
-checksum = "sha256:793dc87c97a6545fd73db82c3558306644d9e6914010f2636d1470cf55272405"
-checksum_source = "mise-versions"
-url = "https://github.com/postfinance/topf/releases/download/v0.6.2/topf_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/postfinance/topf/releases/assets/668624308"
+checksum = "sha256:2f2e3882789e44aa1678ac1f8152628daeef0acf73e818c32dd3bbfa8b72ea2b"
+url = "https://github.com/postfinance/topf/releases/download/v0.7.0-rc.1/topf_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/postfinance/topf/releases/assets/905774365"
 
 [[tools.helm]]
 version = "4.3.3"
