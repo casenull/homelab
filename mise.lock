@@ -65,12 +65,12 @@ checksum = "sha256:dbb78632a3ce9f64c5dbe98bf4200d3063ef67f806745cdf95caf0e1497f4
 url = "https://dl.k8s.io/v1.37.4/bin/linux/amd64/kubectl"
 
 [[tools.talosctl]]
-version = "1.15.0-beta.1"
+version = "1.15.0-rc.0"
 backend = "aqua:siderolabs/talos"
-specifiers = ["1.15.0-beta.1"]
+specifiers = ["1.15.0-rc.0"]
 
 [tools.talosctl."platforms.linux-x64"]
-checksum = "sha256:254f9d003bdf0a72b59f285cdebc4d246365771e99019dd0f70b8028d821b8a3"
-url = "https://github.com/siderolabs/talos/releases/download/v1.15.0-beta.1/talosctl-linux-amd64"
-url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/796879454"
+checksum = "sha256:efa65cd6be20d8ad0a406285d07163cb182ecf0af333c91e1740cc1dd555d736"
+url = "https://github.com/siderolabs/talos/releases/download/v1.15.0-rc.0/talosctl-linux-amd64"
+url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/856641429"
 provenance = "cosign"
