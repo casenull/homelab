@@ -6,6 +6,10 @@ flux2 = "latest"
 flux-operator = "latest"
 "github:postfinance/topf" = "0.6.2"
 "github:home-operations/kopiur" = "0.11.6"
+"github:home-operations/flate" = "0.8.2"
+
+[env]
+FLATE_API_VERSIONS = "gateway.networking.k8s.io/v1/HTTPRoute"
 
 [tasks.debug-node]
 description = "Run a debug pod on a node"
@@ -27,4 +31,40 @@ run = '''
 kubectl run -n {{ usage.namespace }} browse-pvc-{{ usage.claim }} -it --rm --restart=Never \
   --image=mirror.gcr.io/alpine:latest \
   --overrides='{"spec":{"containers":[{"name":"browse-pvc-{{ usage.claim }}","image":"mirror.gcr.io/alpine:latest","stdin":true,"tty":true,"command":["/bin/sh"],"workingDir":"/mnt","volumeMounts":[{"mountPath":"/mnt","name":"data"}]}],"volumes":[{"name":"data","persistentVolumeClaim":{"claimName":"{{ usage.claim }}"}}]}}'
+'''
+
+[tasks.check]
+description = "Check namespace on disk against cluster"
+usage = '''
+arg "<namespace>" help="Namespace to check"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+flate test -n "$usage_namespace" --path kubernetes/apps --skip-kinds Namespace
+flate build -n "$usage_namespace" --path kubernetes/apps --skip-kinds Namespace > "$tmp/rendered.yaml"
+kubectl apply --server-side --dry-run=server --force-conflicts --field-manager=kustomize-controller -f "$tmp/rendered.yaml"
+'''
+
+[tasks.deploy]
+description = "Deploy an app on disk"
+usage = '''
+arg "<namespace>" help="Namespace of the app"
+arg "<app>" help="Flux Kustomization that manages the app"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+mise run check "$usage_namespace"
+flate build ks "$usage_app" -n "$usage_namespace" --path kubernetes/apps > "$tmp/rendered.yaml"
+flux suspend kustomization "$usage_app" -n "$usage_namespace"
+kubectl apply --server-side --force-conflicts --field-manager=kustomize-controller -f "$tmp/rendered.yaml"
 '''
