@@ -17,23 +17,6 @@ spec:
             fsGroupChangePolicy: "OnRootMismatch"
             runAsGroup: 1000
             runAsUser: 1000
-        initContainers:
-          # HACK: /app/client-react/.next fails on read-only root fs (https://github.com/advplyr/audiobookshelf/issues/5876)
-          copy-client-build:
-            image:
-              repository: ghcr.io/advplyr/audiobookshelf
-              tag: 3.0.1
-            command:
-              - /bin/sh
-              - -c
-              - >-
-                cp -R /app/client-react/.next/. /client-build/
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities:
-                drop:
-                  - ALL
         containers:
           app:
             image:
@@ -91,15 +74,6 @@ spec:
                 subPath: logs
               - path: /tmp
                 subPath: tmp
-      # HACK: see above
-      client-build:
-        type: emptyDir
-        advancedMounts:
-          audiobookshelf:
-            copy-client-build:
-              - path: /client-build
-            app:
-              - path: /app/client-react/.next
       media:
         existingClaim: media
         globalMounts:
