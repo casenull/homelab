@@ -1,0 +1,191 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: dreeve
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: dreeve
+  interval: 30m
+  values:
+    controllers:
+      dreeve:
+        replicas: 1
+        strategy: Recreate # SQLite, never run two replicas
+        pod:
+          securityContext:
+            fsGroup: 1000
+            fsGroupChangePolicy: "OnRootMismatch"
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+        initContainers:
+          # frankenphp requires cap_net_bind_service, a copy loses that file capability.
+          # timezone.ini is written by entrypoint.sh, so it has to exist first.
+          prepare:
+            image: &image
+              repository: ghcr.io/dreeveapp/dreeve
+              tag: v5.9.7
+            command:
+              - sh
+              - -ec
+              - |
+                cp /usr/local/bin/frankenphp /runtime/frankenphp
+                touch /runtime/timezone.ini
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
+        containers:
+          app:
+            image: *image
+            env: &env
+              TZ: Europe/Zurich
+              APP_URL: https://dreeve.casenull.ch/
+              IMPORT_MODE: stravaApi
+            envFrom: &envFrom
+              - secretRef:
+                  name: dreeve
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec: &probe
+                  exec:
+                    command:
+                      - curl
+                      - -fsSo
+                      - /dev/null
+                      - http://localhost:2019/metrics
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  !!merge <<: *probe
+                  periodSeconds: 10
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  !!merge <<: *probe
+                  periodSeconds: 10
+                  failureThreshold: 30
+            resources: &resources
+              requests:
+                cpu: 250m
+                memory: 512Mi
+              limits:
+                memory: 5Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
+          daemon:
+            image: *image
+            args:
+              - bin/console
+              - app:daemon:run
+            env: *env
+            envFrom: *envFrom
+            resources: *resources
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
+    configMaps:
+      php:
+        data:
+          memory-limit.ini: |
+            memory_limit = 4G
+    persistence:
+      data:
+        existingClaim: dreeve
+        advancedMounts:
+          dreeve:
+            app:
+              - path: /var/www/storage/database
+                subPath: database
+              - path: /var/www/storage/files
+                subPath: files
+              - path: /var/www/backups
+                subPath: backups
+            daemon:
+              - path: /var/www/storage/database
+                subPath: database
+              - path: /var/www/storage/files
+                subPath: files
+              - path: /var/www/backups
+                subPath: backups
+      build:
+        type: emptyDir
+        advancedMounts:
+          dreeve:
+            app:
+              - path: /var/www/build
+            daemon:
+              - path: /var/www/build
+      php:
+        type: configMap
+        identifier: php
+        advancedMounts:
+          dreeve:
+            app:
+              - path: /usr/local/etc/php/conf.d/memory-limit.ini
+                subPath: memory-limit.ini
+            daemon:
+              - path: /usr/local/etc/php/conf.d/memory-limit.ini
+                subPath: memory-limit.ini
+      runtime:
+        type: emptyDir
+        advancedMounts:
+          dreeve:
+            prepare:
+              - path: /runtime
+            app:
+              - path: /usr/local/bin/frankenphp
+                subPath: frankenphp
+              - path: /usr/local/etc/php/conf.d/timezone.ini
+                subPath: timezone.ini
+            daemon:
+              - path: /usr/local/etc/php/conf.d/timezone.ini
+                subPath: timezone.ini
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          dreeve:
+            app:
+              - path: /config
+                subPath: app/config
+              - path: /data
+                subPath: app/data
+              - path: /tmp
+                subPath: app/tmp
+              - path: /var/www/var
+                subPath: app/var
+            daemon:
+              - path: /tmp
+                subPath: daemon/tmp
+              - path: /var/www/var
+                subPath: daemon/var
+    route:
+      app:
+        hostnames:
+          - dreeve.casenull.ch
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+    service:
+      app:
+        ports:
+          http:
+            port: 8080
