@@ -3,14 +3,14 @@
 lockfile_version = 5
 
 [[tools.flux-operator]]
-version = "0.65.0"
+version = "0.66.0"
 backend = "aqua:controlplaneio-fluxcd/flux-operator"
 specifiers = ["latest"]
 
 [tools.flux-operator."platforms.linux-x64"]
-checksum = "sha256:c80fbf938cb8e107b397805d5d2407ad2eb64250c5e9a6c5343f99d2a79be2a2"
-url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.65.0/flux-operator_0.65.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/860863016"
+checksum = "sha256:8657f7efa18ac6622f9917ab3aa753f03fb879b51987c72dc9489f730c732930"
+url = "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v0.66.0/flux-operator_0.66.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/controlplaneio-fluxcd/flux-operator/releases/assets/971612495"
 provenance = "github-attestations"
 
 [[tools.flux2]]
